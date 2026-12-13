@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#16a34a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="운동 기록">
+  <title>운동 기록</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 맨 위 줄: [선택 부위] [날짜] [달력] [볼륨 달력] [트로피] -->
+  <header class="topbar">
+    <button type="button" id="tbPart" class="tb-part" aria-label="뒤로"></button>
+    <span id="tbDate" class="tb-date"></span>
+    <label class="tb-icon" aria-label="날짜 고르기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <input type="date" id="datePicker">
+    </label>
+    <button type="button" id="tbCal" class="tb-icon" aria-label="볼륨 달력">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><rect x="5" y="11" width="3" height="7"/><rect x="10.5" y="6" width="3" height="12"/><rect x="16" y="9" width="3" height="9"/></svg>
+    </button>
+    <button type="button" id="tbPr" class="tb-icon" aria-label="최고기록">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9 17h6"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <!-- 첫 화면: 오늘 부위 -->
+    <section id="scrHome" class="screen">
+      <div id="homeList" class="list"></div>
+      <button type="button" id="homeAdd" class="add-btn" aria-label="부위 추가">+</button>
+      <div class="day-checks">
+        <button type="button" id="chkCardio" class="day-chk" aria-label="유산소" aria-pressed="false"><span class="emo">🏃</span></button>
+        <button type="button" id="chkRest" class="day-chk" aria-label="휴식" aria-pressed="false"><span class="emo rest-ico">💪</span></button>
+      </div>
+    </section>
+
+    <!-- 부위 화면: 오늘 운동 -->
+    <section id="scrPart" class="screen" hidden>
+      <div id="partList" class="list"></div>
+      <button type="button" id="partAdd" class="add-btn" aria-label="운동 추가">+</button>
+    </section>
+
+    <!-- 운동 화면: 세트 입력 -->
+    <section id="scrEx" class="screen" hidden>
+      <h1 id="exName" class="ex-name"></h1>
+      <div class="set-head"><span></span><span>kg</span><span>회</span><span></span></div>
+      <div id="setRows"></div>
+      <button type="button" id="setAdd" class="add-btn" aria-label="세트 추가">+</button>
+      <p id="exMsg" class="msg" hidden></p>
+      <button type="button" id="exSave" class="primary big">저장</button>
+    </section>
+
+    <!-- 최고기록 화면 -->
+    <section id="scrPr" class="screen" hidden>
+      <div id="prList"></div>
+      <div id="prDetail" hidden></div>
+      <div id="backupBox" class="backup">
+        <p class="muted small" id="lastExport"></p>
+        <div class="backup-btns">
+          <button type="button" id="exportBtn">기록 내보내기</button>
+          <label class="btn-like">기록 가져오기<input type="file" id="importFile" accept=".json,application/json"></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 볼륨 달력 -->
+    <section id="scrCal" class="screen" hidden>
+      <div class="cal-head">
+        <button type="button" id="calPrev" class="cal-nav" aria-label="이전 달">‹</button>
+        <strong id="calTitle"></strong>
+        <button type="button" id="calNext" class="cal-nav" aria-label="다음 달">›</button>
+      </div>
+      <div id="calParts" class="cal-parts"></div>
+      <div class="cal-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div id="calGrid" class="cal-grid"></div>
+    </section>
+  </main>
+
+  <!-- 라인업 창 (부위·운동 공통, 아래에서 올라옴) -->
+  <div id="sheetBack" class="sheet-back" hidden></div>
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-head">
+      <strong id="sheetTitle"></strong>
+      <button type="button" id="sheetNew" class="icon-btn" aria-label="라인업에 새로 추가">+</button>
+    </div>
+    <form id="sheetNewForm" class="sheet-new" hidden>
+      <input type="text" id="sheetNewName" maxlength="30" autocomplete="off" enterkeyhint="done">
+      <button type="submit">추가</button>
+    </form>
+    <ul id="sheetList" class="sheet-list"></ul>
+    <p id="sheetEmpty" class="muted small" hidden></p>
+    <button type="button" id="sheetOk" class="primary big">오늘에 추가</button>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
