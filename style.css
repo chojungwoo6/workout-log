@@ -87,21 +87,16 @@ main { padding: 12px 12px 0; max-width: 640px; margin: 0 auto; }
 .card-pad { height: 6px; }
 .empty-note { text-align: center; color: var(--muted); padding: 18px 0 4px; font-size: 15px; }
 
-/* 유산소·휴식 체크박스 (아이콘만) */
-.day-checks { display: flex; justify-content: center; gap: 18px; margin-top: 18px; }
+/* 유산소·휴식 체크박스 (아이콘만, 오른쪽 정렬) */
+.day-checks { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 .day-chk {
-  width: 68px; height: 68px; padding: 0; border-radius: 18px; border: 2px solid var(--line); background: var(--card);
-  display: inline-flex; align-items: center; justify-content: center; filter: grayscale(1); opacity: .55;
+  --chk-bg: var(--card);
+  width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 13px; border: 2px solid var(--line);
+  background: var(--chk-bg); color: var(--muted); display: inline-flex; align-items: center; justify-content: center;
 }
-.day-chk[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-weak); filter: none; opacity: 1; }
-.day-chk:disabled { opacity: .2; }
-.emo { font-size: 34px; line-height: 1; position: relative; }
-.rest-ico::after {  /* 팔 근육 위에 X */
-  content: ""; position: absolute; inset: -2px;
-  background:
-    linear-gradient(45deg, transparent 46.5%, var(--danger) 46.5%, var(--danger) 53.5%, transparent 53.5%),
-    linear-gradient(-45deg, transparent 46.5%, var(--danger) 46.5%, var(--danger) 53.5%, transparent 53.5%);
-}
+.day-chk svg { width: 28px; height: 28px; display: block; }
+.day-chk[aria-pressed="true"] { --chk-bg: var(--accent-weak); border-color: var(--accent); color: var(--accent); }
+.day-chk:disabled { opacity: .3; }
 
 /* 운동 화면 */
 .ex-name { margin: 4px 0 2px; font-size: 26px; font-weight: 800; }
@@ -150,6 +145,7 @@ main { padding: 12px 12px 0; max-width: 640px; margin: 0 auto; }
 .cal-week span { text-align: center; font-size: 12px; color: var(--muted); }
 .cal-week span:first-child { color: var(--danger); }
 .cal-cell {
+  --chk-bg: var(--card);
   min-height: 66px; padding: 3px 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--card);
   display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11px; line-height: 1.25; cursor: pointer;
 }
@@ -159,9 +155,8 @@ main { padding: 12px 12px 0; max-width: 640px; margin: 0 auto; }
 .cal-cell.sel { border-color: var(--accent); border-width: 2px; }
 .cal-cell .v { font-weight: 700; font-size: 12px; }
 .cal-cell .r { color: var(--muted); }
-.cal-cell .ic { display: flex; gap: 2px; }
-.cal-cell .ic .emo { font-size: 15px; }
-.cal-cell .ic .rest-ico::after { inset: -1px; }
+.cal-cell .ic { display: flex; gap: 2px; color: var(--muted); }
+.cal-cell .ic svg { width: 15px; height: 15px; display: block; }
 .cal-cell .none { color: var(--muted); }
 
 /* 라인업 창 */

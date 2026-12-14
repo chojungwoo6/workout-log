@@ -207,6 +207,10 @@ function pressable(node, onLong, onTap) {
 }
 
 const PENCIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>';
+// 유산소·휴식 아이콘 (비상구 그림 같은 단색 픽토그램, 색은 글자색을 따라감)
+const ICON_RUN = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.2" cy="3.9" r="2.3" fill="currentColor" stroke="none"/><path d="M13.6 8.2 10.9 13.6"/><path d="M13.4 8.6 16.3 10.6 18.6 9"/><path d="M13.2 8.4 9.8 9.4 7.8 11.8"/><path d="M10.9 13.6 14.4 15.6 13.6 20.3"/><path d="M10.9 13.6 9.4 17.4 5.2 18.2"/></svg>';
+// 휴식: 팔 근육 + 오른쪽 아래 X 표시. --chk-bg(놓인 곳의 바탕색)로 테두리와 X를 그려 겹친 부분이 깔끔하게 보이게
+const ICON_REST = '<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(-1.2 -1.6) scale(.86)"><path fill="currentColor" d="M2.5 21V16C2.5 12.3 5.3 9.7 8.7 9.7C10.9 9.7 12.4 10.9 13.2 12.7L13.5 9.5C12.3 8.7 11.9 7.1 12.6 5.7C13.5 3.9 15.8 3.3 17.7 4.1C19.7 5 20.6 7 20.2 9.1L19.5 17.4C19.3 19.5 17.6 21 15.4 21Z"/><path d="M6.6 14.2C7.6 13.3 9 13.1 10.2 13.6" fill="none" stroke="var(--chk-bg)" stroke-width="1.5" stroke-linecap="round"/></g><circle cx="18" cy="18" r="5.6" fill="currentColor" stroke="var(--chk-bg)" stroke-width="2"/><path d="M15.9 15.9 20.1 20.1M20.1 15.9 15.9 20.1" stroke="var(--chk-bg)" stroke-width="1.9" stroke-linecap="round"/></svg>';
 
 // ---------------- 맨 위 줄 ----------------
 function renderTop() {
@@ -656,8 +660,8 @@ function renderCalGrid() {
       const f = dayFlags(key);
       if (f.cardio || f.rest) {
         const ic = el('span', 'ic');
-        if (f.rest) ic.append(el('span', 'emo rest-ico', '💪'));
-        if (f.cardio) ic.append(el('span', 'emo', '🏃'));
+        if (f.rest) ic.insertAdjacentHTML('beforeend', ICON_REST);
+        if (f.cardio) ic.insertAdjacentHTML('beforeend', ICON_RUN);
         cell.append(ic);
       } else if (!dayHasWeight(key) && key <= today) cell.append(el('span', 'none', '-'));
     }
@@ -673,6 +677,9 @@ function moveMonth(delta) {
   renderCalGrid();
   $('#calTitle').textContent = `${y}년 ${m}월`;
 }
+
+$('#chkCardio').innerHTML = ICON_RUN;
+$('#chkRest').innerHTML = ICON_REST;
 
 // ---------------- 이벤트 ----------------
 $('#tbPart').addEventListener('click', goBack);
