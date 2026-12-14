@@ -100,7 +100,25 @@
     <button type="button" id="sheetOk" class="primary big">오늘에 추가</button>
   </div>
 
+  <!-- 휴식 타이머 (무선 이어폰 버튼으로 시작) -->
+  <div id="timerBar" class="timer-bar">
+    <div class="tm-prog"><i id="tmProg"></i></div>
+    <button type="button" id="tmMain" class="tm-main">
+      <svg class="tm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg>
+      <span id="tmTime" class="tm-time"></span>
+      <span id="tmHint" class="tm-hint"></span>
+    </button>
+    <label class="tm-icon" aria-label="휴식 시간 바꾸기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2h5"/></svg>
+      <select id="tmSel"></select>
+    </label>
+    <button type="button" id="tmOff" class="tm-icon" aria-label="타이머 끄기" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
   <div id="toast" class="toast" hidden></div>
   <script src="app.js"></script>
+  <script src="timer.js"></script>
 </body>
 </html>
