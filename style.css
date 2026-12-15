@@ -132,6 +132,7 @@ main { padding: 12px 12px 0; max-width: 640px; margin: 0 auto; }
 .backup { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); }
 .backup-btns { display: flex; gap: 10px; }
 .backup-btns > * { flex: 1; }
+.app-ver { margin-top: 14px; text-align: center; }
 .btn-like {
   position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap);
   border: 1px solid var(--line); border-radius: 12px; background: var(--card); cursor: pointer;
@@ -221,6 +222,21 @@ main { padding: 12px 12px 0; max-width: 640px; margin: 0 auto; }
 .tm-music[aria-pressed="true"] { color: var(--accent); }
 .tm-music[aria-pressed="false"] svg { opacity: .45; }
 .tm-icon select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; border: 0; }
+
+/* ♪를 누르면 뜨는 장르 고르기 창 */
+.music-menu {
+  position: fixed; z-index: 25; right: 10px; bottom: calc(76px + env(safe-area-inset-bottom)); width: min(260px, calc(100vw - 20px));
+  padding: 12px 14px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: 0 8px 28px rgba(0,0,0,.18);
+}
+.mm-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+.mm-title span { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+.mm-item { display: flex; align-items: center; gap: 12px; min-height: 46px; font-size: 17px; cursor: pointer; border-bottom: 1px solid var(--line); }
+.mm-item:last-child { border-bottom: 0; }
+.mm-item input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.mm-item span { flex: 1; }
+.mm-item small { color: var(--muted); font-size: 13px; }
+.mm-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.tm-music[aria-expanded="true"] { background: var(--accent-weak); border-radius: 12px; }
 
 /* 날짜를 누르면 뜨는 창 */
 .date-menu {

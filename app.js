@@ -253,6 +253,7 @@ function go(screen) {
   for (const [k, sel] of Object.entries(SCREENS)) $(sel).hidden = k !== screen;
   render();
   window.scrollTo(0, 0);
+  if (window.applyUpdate) window.applyUpdate();  // 기다리던 새 버전이 있으면 이때 바꾼다
 }
 function render() {
   renderTop();
@@ -501,6 +502,7 @@ function closeSheet() {
   $('#sheetBack').hidden = true;
   $('#sheet').hidden = true;
   render();
+  if (window.applyUpdate) window.applyUpdate();
 }
 
 function lineupList() {
@@ -705,6 +707,7 @@ function renderPr() {
     listBox.append(box);
   }
   renderLastExport();
+  renderAppVersion();
 }
 
 // ---------------- 내보내기/가져오기 ----------------
@@ -878,8 +881,55 @@ document.addEventListener('visibilitychange', () => {
   render();  // 어제가 '지난 날'이 되면서 저절로 저장된 모습으로 바뀌므로 다시 그림
 });
 
+// ---------------- 새 버전 받기 ----------------
+// 앱을 열면 저장해 둔 옛 버전이 먼저 뜨고, 그 사이 새 버전을 받는다. 다 받으면 바로 새로고침해서 바꾼다.
+// 단, 타이머가 켜져 있거나 세트를 입력 중이거나 목록 수정 창이 열려 있으면 기다렸다가 바꾼다.
+// (기록은 폰 저장 공간에 따로 있어서 새로고침해도 그대로다)
+const KEY_UPDATED = 'workoutlog.updated';
+let updateReady = false;
+function safeToReload() {
+  const timerOn = window.restTimer && window.restTimer.tm.on;
+  return !timerOn && st.screen !== 'ex' && !st.sheet && $('#dateMenu').hidden;
+}
+function applyUpdate() {
+  if (!updateReady || !safeToReload()) return;
+  updateReady = false;
+  sessionStorage.setItem(KEY_UPDATED, '1');
+  location.reload();
+}
+window.applyUpdate = applyUpdate;  // 타이머를 끌 때도 부른다 (timer.js)
+async function appVersion() {
+  try {
+    const keys = await caches.keys();
+    const v = keys.map(k => /^workoutlog-v(\d+)$/.exec(k)).filter(Boolean).map(x => Number(x[1]));
+    return v.length ? `v${Math.max(...v)}` : '';
+  } catch (e) { return ''; }
+}
+async function renderAppVersion() {
+  const v = await appVersion();
+  $('#appVer').textContent = v ? `앱 버전 ${v}` : '';
+}
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  let hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) { hadController = true; return; }  // 처음 설치될 때는 바꿀 게 없음
+    updateReady = true;
+    applyUpdate();
+  });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      // 아이폰은 홈 화면 앱을 완전히 끄지 않는 일이 많아서, 다시 볼 때마다 새 버전이 있는지 확인한다
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        reg.update().catch(() => {});
+        applyUpdate();
+      });
+    }).catch(() => {});
+  });
+}
+if (sessionStorage.getItem(KEY_UPDATED)) {
+  sessionStorage.removeItem(KEY_UPDATED);
+  appVersion().then(v => toast(`새 버전${v ? ` (${v})` : ''}으로 바꿨어요. 기록은 그대로예요.`, 3000));
 }
 
 go('home');

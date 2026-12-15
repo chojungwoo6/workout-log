@@ -1,15 +1,22 @@
-// 오프라인 실행용 서비스 워커. 코드를 고쳐 올렸는데 폰에 바로 안 바뀌면 아래 CACHE 이름의 숫자를 올린다.
-const CACHE = 'workoutlog-v4';
+// 오프라인 실행용 서비스 워커. 코드를 고쳐 올릴 때는 아래 CACHE 이름의 숫자를 올린다.
+// 숫자가 바뀌면 앱을 열 때 새 버전을 받아 두고, 다 받으면 앱이 저절로 새로고침된다 (app.js 맨 아래).
+const CACHE = 'workoutlog-v5';
 const FILES = ['./', './index.html', './style.css', './app.js', './timer.js', './manifest.json', './icons/icon-180.png', './icons/icon-512.png'];
+const OLD_MUSIC = ['workoutlog-music'];  // 예전 음악 캐시 (곡 길이가 바뀌어서 지움). 지금 것은 timer.js의 MUSIC_CACHE
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' = 폰에 남은 옛 파일 말고 서버에서 새로 받는다
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith('workoutlog-v') && k !== CACHE  /* 음악 캐시(workoutlog-music)는 남김 */).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys
+        .filter(k => (k.startsWith('workoutlog-v') && k !== CACHE) || OLD_MUSIC.includes(k))
+        .map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
