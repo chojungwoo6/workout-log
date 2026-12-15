@@ -21,7 +21,7 @@
   for (let s = 30; s <= 300; s += 15) CHOICES.push(s);
 
   // 음악: music/<id>.m4a, 모두 앞 2분. 출처와 이용 조건은 music/CREDITS.md
-  //  클래식: Musopen 퍼블릭 도메인 녹음 / 록·일렉트로닉·힙합 비트: Kevin MacLeod (incompetech.com), CC BY 4.0
+  //  클래식: Musopen 퍼블릭 도메인 녹음 / 나머지 장르: Kevin MacLeod (incompetech.com), CC BY 4.0
   const KM = 'Kevin MacLeod';
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const km = (...titles) => titles.map(x => ['km-' + slug(x), KM, x]);
@@ -49,8 +49,35 @@
       "Galactic Rap", "Basic Implosion", "Pyro Flow", "MTA", "Griphop", "Vicious", "Chillin Hard",
       "Lewis and Dekalb", "Slow Jam", "Crunk Knight", "Got Funk", "Dream Catcher", "Ice Flow", "Funkorama",
       "Loopster", "Funky Chunk", "Just Nasty", "Robobozo", "Canon In D Interstellar Mix", "Werq") },
+    { id: 'epic', label: '에픽', songs: km(
+      "Five Armies", "Volatile Reaction", "Killers", "Rynos Theme", "Undaunted", "Curse of the Scarab", "Clash Defiant",
+      "Black Vortex", "The Descent", "Movement Proposition", "Hitman", "Firebrand", "Call to Adventure", "Unity",
+      "Big Mojo", "Death and Axes", "Aggressor", "Heroic Age", "Prelude and Action", "Mountain Emperor") },
+    { id: 'jazz', label: '재즈', songs: km(
+      "Local Forecast - Elevator", "Bossa Antigua", "Hard Boiled", "Spy Glass", "Lobby Time", "Fuzzball Parade",
+      "Deuces", "Apero Hour", "Backbay Lounge", "Smooth Lovin", "Kool Kats", "Airport Lounge", "George Street Shuffle",
+      "Mining by Moonlight", "Faster Does It", "Hep Cats", "Zazie", "Off to Osaka", "Sidewalk Shade", "Rollin at 5") },
+    { id: 'latin', label: '라틴', songs: km(
+      "Del Rio Bravo", "Verano Sensual", "Arroz Con Pollo", "Wepa", "BossaBossa", "Casa Bossa Nova", "Cuban Sandwich",
+      "Carnivale Intrigue", "Beachfront Celebration", "No Frills Cumbia", "Hackbeat", "Chee Zee Beach", "Tango de Manzana",
+      "No Frills Comparsa", "Lagoa v2", "Laid Back Guitars", "Modern Jazz Samba", "No Frills Salsa", "Notanico Merengue",
+      "Peppy Pepe") },
+    // 팝·레게·디스코·블루스는 쓸 수 있는 곡이 20곡이 안 된다 (장르를 먼저 고르므로 장르끼리 나오는 비율은 같다)
+    { id: 'pop', label: '팝', songs: km(
+      "Aerosol of my Love", "Glitter Blast", "Android Sock Hop", "Bummin on Tremelo", "Life of Riley", "Guts and Bourbon",
+      "Blown Away", "Sunshine", "Clear Air", "Somewhere Sunny (ver 2)", "Happy Alley", "Newer Wave") },
+    { id: 'reggae', label: '레게', songs: km(
+      "Sunday Dub", "Thief in the Night", "Blue Ska", "Upbeat Forever", "Maccary Bay", "Gonna Start v2", "Dub Feral",
+      "Mandeville", "Montego", "Yallahs", "Stealth Groover", "Firmament", "Tea Roots", "Easy Jam") },
+    { id: 'disco', label: '디스코', songs: km(
+      "Realizer", "Disco Medusae", "Electro Cabello", "Aurea Carmina", "Disco con Tutti", "Who Likes to Party",
+      "Overcast", "Disco Lounge", "Ether Disco", "Stringed Disco", "Your Call", "C-Funk", "Future Cha Cha") },
+    { id: 'blues', label: '블루스', songs: km(
+      "OctoBlues", "Hustle", "Whiskey on the Mississippi", "Nile's Blues", "Slow Burn", "Dirt Rhodes", "DD Groove",
+      "Matt's Blues", "Porch Blues", "Happy Happy Game Show", "Boogie Party", "Five Card Shuffle") },
   ];
   const ALL_GENRES = GENRES.map(g => g.id);
+  const FIRST_GENRES = ['classical', 'rock', 'electronic', 'hiphop'];  // 설정에 known이 없던 버전의 장르 목록
   // 화면 표시: 클래식은 '작곡가 · 곡', 나머지는 '곡 · 작곡가' (곡 이름이 먼저 보이게)
   const songLabel = x => (x.c === KM ? `${x.t} · ${x.c}` : `${x.c} · ${x.t}`);
   const MUSIC_CACHE = 'workoutlog-music2';  // 한 번 받은 곡은 폰에 저장 (헬스장 와이파이가 안 돼도 재생)
@@ -86,12 +113,20 @@
     const c = o.choice !== undefined ? o.choice : o.sec;  // 예전 버전은 sec
     return {
       choice: CHOICES.includes(c) && o.choice !== undefined ? c : BASIC,  // 예전 '2분 + 15초 전' 설정은 새 기본 타이머로
-      genres: Array.isArray(o.genres) ? ALL_GENRES.filter(g => o.genres.includes(g))
+      genres: Array.isArray(o.genres) ? genresFrom(o)
         : (o.music === false ? [] : ALL_GENRES.slice()),  // 예전 버전은 music: 켬/끔
     };
   }
+  // 새로 생긴 장르는 켠 채로 시작한다. 음악을 모두 꺼 둔 사람은 그대로 끔
+  function genresFrom(o) {
+    if (!o.genres.length) return [];
+    const known = Array.isArray(o.known) ? o.known : FIRST_GENRES;
+    return ALL_GENRES.filter(g => o.genres.includes(g) || !known.includes(g));
+  }
   function savePrefs() {
-    try { localStorage.setItem(KEY_TIMER, JSON.stringify({ choice: tm.choice, genres: tm.genres })); } catch (e) { /* 무시 */ }
+    try {
+      localStorage.setItem(KEY_TIMER, JSON.stringify({ choice: tm.choice, genres: tm.genres, known: ALL_GENRES }));
+    } catch (e) { /* 무시 */ }
   }
 
   const restLen = () => (tm.choice === BASIC ? BASIC_LEN : tm.choice);

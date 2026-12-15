@@ -1,6 +1,6 @@
 // 오프라인 실행용 서비스 워커. 코드를 고쳐 올릴 때는 아래 CACHE 이름의 숫자를 올린다.
 // 숫자가 바뀌면 앱을 열 때 새 버전을 받아 두고, 다 받으면 앱이 저절로 새로고침된다 (app.js 맨 아래).
-const CACHE = 'workoutlog-v5';
+const CACHE = 'workoutlog-v6';
 const FILES = ['./', './index.html', './style.css', './app.js', './timer.js', './manifest.json', './icons/icon-180.png', './icons/icon-512.png'];
 const OLD_MUSIC = ['workoutlog-music'];  // 예전 음악 캐시 (곡 길이가 바뀌어서 지움). 지금 것은 timer.js의 MUSIC_CACHE
 
