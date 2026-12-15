@@ -18,7 +18,7 @@
   <!-- 맨 위 줄: [선택 부위] [날짜] [달력] [볼륨 달력] [트로피] -->
   <header class="topbar">
     <button type="button" id="tbPart" class="tb-part" aria-label="뒤로"></button>
-    <span id="tbDate" class="tb-date"></span>
+    <button type="button" id="tbDate" class="tb-date" aria-haspopup="true" aria-expanded="false"></button>
     <label class="tb-icon" aria-label="날짜 고르기">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
       <input type="date" id="datePicker">
@@ -31,21 +31,32 @@
     </button>
   </header>
 
+  <!-- 날짜를 누르면 뜨는 작은 창: 그날 운동 저장 / 수정 -->
+  <div id="dateMenu" class="date-menu" hidden>
+    <p id="dateMenuText"></p>
+    <button type="button" id="dateMenuBtn" class="primary"></button>
+  </div>
+
   <main>
     <!-- 첫 화면: 오늘 부위 -->
     <section id="scrHome" class="screen">
+      <p id="homeNote" class="mode-note" hidden></p>
       <div id="homeList" class="list"></div>
-      <button type="button" id="homeAdd" class="add-btn" aria-label="부위 추가">+</button>
-      <div class="day-checks">
-        <button type="button" id="chkCardio" class="day-chk" aria-label="유산소" aria-pressed="false"></button>
-        <button type="button" id="chkRest" class="day-chk" aria-label="휴식" aria-pressed="false"></button>
+      <button type="button" id="homeAdd" class="add-btn" aria-label="이 날에 부위 추가">+</button>
+      <div class="home-foot">
+        <button type="button" id="homeEdit" class="edit-btn">수정</button>
+        <div class="day-checks">
+          <button type="button" id="chkCardio" class="day-chk" aria-label="유산소" aria-pressed="false"></button>
+          <button type="button" id="chkRest" class="day-chk" aria-label="휴식" aria-pressed="false"></button>
+        </div>
       </div>
     </section>
 
     <!-- 부위 화면: 오늘 운동 -->
     <section id="scrPart" class="screen" hidden>
       <div id="partList" class="list"></div>
-      <button type="button" id="partAdd" class="add-btn" aria-label="운동 추가">+</button>
+      <button type="button" id="partAdd" class="add-btn" aria-label="이 날에 운동 추가">+</button>
+      <div class="home-foot"><button type="button" id="partEdit" class="edit-btn">수정</button></div>
     </section>
 
     <!-- 운동 화면: 세트 입력 -->
@@ -84,20 +95,20 @@
     </section>
   </main>
 
-  <!-- 라인업 창 (부위·운동 공통, 아래에서 올라옴) -->
+  <!-- 아래에서 올라오는 창: 라인업 수정(순서·추가·빼기) / 수정 중인 날에 부위·운동 추가 -->
   <div id="sheetBack" class="sheet-back" hidden></div>
   <div id="sheet" class="sheet" hidden>
     <div class="sheet-head">
       <strong id="sheetTitle"></strong>
-      <button type="button" id="sheetNew" class="icon-btn" aria-label="라인업에 새로 추가">+</button>
+      <button type="button" id="sheetClose" class="icon-btn close" aria-label="닫기">×</button>
     </div>
-    <form id="sheetNewForm" class="sheet-new" hidden>
+    <ul id="sheetList" class="sheet-list"></ul>
+    <p id="sheetEmpty" class="muted small" hidden></p>
+    <form id="sheetNewForm" class="sheet-new">
       <input type="text" id="sheetNewName" maxlength="30" autocomplete="off" enterkeyhint="done">
       <button type="submit">추가</button>
     </form>
-    <ul id="sheetList" class="sheet-list"></ul>
-    <p id="sheetEmpty" class="muted small" hidden></p>
-    <button type="button" id="sheetOk" class="primary big">오늘에 추가</button>
+    <button type="button" id="sheetOk" class="primary big"></button>
   </div>
 
   <!-- 휴식 타이머 (무선 이어폰 버튼으로 시작) -->
@@ -107,6 +118,9 @@
       <svg class="tm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg>
       <span id="tmTime" class="tm-time"></span>
       <span id="tmHint" class="tm-hint"></span>
+    </button>
+    <button type="button" id="tmMusic" class="tm-icon tm-music" aria-pressed="true" aria-label="음악 끄기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5.5l11-2.5V15.5"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/></svg>
     </button>
     <label class="tm-icon" aria-label="휴식 시간 바꾸기">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2h5"/></svg>

@@ -1,0 +1,40 @@
+# 휴식 타이머 음악 출처
+
+모두 Musopen(https://musopen.org)이 저작권 없이 공개한 녹음이다. 곡 자체도 저작권이 끝난 클래식이다.
+앱에는 각 녹음의 앞 3분만 잘라, 앞뒤를 부드럽게 줄이고 소리 크기를 맞춰 넣었다.
+
+| 파일 | 곡 | 연주 | 원본 | 이용 조건 |
+|---|---|---|---|---|
+| `grieg-morning.m4a` | 그리그 · 페르 귄트 '아침' (Peer Gynt Suite No. 1, Op. 46 - I. Morning) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `grieg-mountain-king.m4a` | 그리그 · 산왕의 궁전에서 (Peer Gynt Suite No. 1, Op. 46 - IV. In the Hall Of The Mountain King) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `grieg-anitra.m4a` | 그리그 · 아니트라의 춤 (Peer Gynt Suite No. 1, Op. 46 - III. Anitra's Dream) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `mozart-sym40-1.m4a` | 모차르트 · 교향곡 40번 1악장 (Symphony No. 40 in G Minor, K. 550 - I. Molto Allegro) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `mozart-magic-flute.m4a` | 모차르트 · 마술피리 서곡 (Magic Flute Overture) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `mozart-figaro.m4a` | 모차르트 · 피가로의 결혼 서곡 (Marriage of Figaro) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `beethoven-egmont.m4a` | 베토벤 · 에그몬트 서곡 (Egmont Overture Op. 84) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `beethoven-coriolan.m4a` | 베토벤 · 코리올란 서곡 (Coriolan Overture) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `beethoven-eroica-1.m4a` | 베토벤 · 교향곡 3번 '영웅' 1악장 (Symphony No. 3 in E Flat Major "Eroica", Op. 55 - I. Allegro con brio) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `beethoven-eroica-3.m4a` | 베토벤 · 교향곡 3번 '영웅' 3악장 (Symphony No. 3 in E Flat Major "Eroica", Op. 55 - III. Scherzo: Allegro vivace) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `brahms-sym2-4.m4a` | 브람스 · 교향곡 2번 4악장 (Symphon No. 2 in D Major, Op. 73 - IV. Allegro Con Spirito) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `brahms-sym3-3.m4a` | 브람스 · 교향곡 3번 3악장 (Symphony No. 3 in F Major, Op. 90 - III. Poco allegretto) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `brahms-sym4-3.m4a` | 브람스 · 교향곡 4번 3악장 (Symphony No. 4 in E Minor, Op. 98 - III. Allegro Giocoso) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `mendelssohn-italian-1.m4a` | 멘델스존 · 교향곡 4번 '이탈리아' 1악장 (Symphon No. 4 in A Major, Op. 90 'Italian' - I. Allegro vivace) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `mendelssohn-italian-4.m4a` | 멘델스존 · 교향곡 4번 '이탈리아' 4악장 (Symphon No. 4 in A Major, Op. 90 'Italian' - IV. Saltarello (Presto)) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `mendelssohn-hebrides.m4a` | 멘델스존 · 핑갈의 동굴 서곡 (Hebrides Overture "Fingal's Cave") | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `smetana-vltava.m4a` | 스메타나 · 몰다우 (Ma Vlast (My Fatherland) - Vltava) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `rimsky-easter.m4a` | 림스키코르사코프 · 러시아 부활제 서곡 (Russian Easter Festival Overture, Op. 36) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `borodin-steppes.m4a` | 보로딘 · 중앙아시아의 초원에서 (In The Steppes of Central Asia) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `dvorak-american-1.m4a` | 드보르자크 · 현악 4중주 '아메리카' 1악장 (String Quartet No. 12 in F Major, Op. 96, "American" - I. Allegro ma non troppo) | Musopen String Quartet | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `dvorak-american-4.m4a` | 드보르자크 · 현악 4중주 '아메리카' 4악장 (String Quartet No. 12 in F Major, Op. 96, "American" - IV. Finale - Vivace ma non troppo) | Musopen String Quartet | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `haydn-lark-1.m4a` | 하이든 · 현악 4중주 '종달새' 1악장 (String Quartet In D, Op. 645, H 363, Lark - I. Allegro Moderato) | Musopen String Quartet | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `haydn-lark-4.m4a` | 하이든 · 현악 4중주 '종달새' 4악장 (String Quartet In D, Op. 645, H 363, Lark - IV. Finale Vivace) | Musopen String Quartet | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `borodin-nocturne.m4a` | 보로딘 · 현악 4중주 2번 '녹턴' (String Quartet No. 2 in D Major - III. Nocturne: Andante) | Czech National Symphony Orchestra | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `mozart-k465-4.m4a` | 모차르트 · 현악 4중주 19번 4악장 (String Quartet No. 19 In C, K 465, Dissonance - IV. Allegro Volto) | Musopen String Quartet | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `bach-goldberg-aria.m4a` | 바흐 · 골드베르크 변주곡 '아리아' (Goldberg Variations, BWV 988 - Aria) | Shelley Katz | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `schubert-d664-1.m4a` | 슈베르트 · 피아노 소나타 D.664 1악장 (Sonata A Major, D. 664 - I. Allegro moderato) | Paul Pitman | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `schubert-d959-4.m4a` | 슈베르트 · 피아노 소나타 D.959 4악장 (Sonata in A Minor, D. 959 - IV. Rondo. Allegretto) | Paul Pitman | [Musopen DVD (Musopen Kickstarter Project)](https://archive.org/details/musopen-dvd) | Public Domain Mark 1.0 |
+| `chopin-fantaisie-impromptu.m4a` | 쇼팽 · 즉흥 환상곡 (Fantasie Impromptu Op. 66) | Musopen | [Musopen - The Complete Chopin Collection](https://archive.org/details/musopen-chopin) | CC0 1.0 |
+| `chopin-grande-valse.m4a` | 쇼팽 · 화려한 대왈츠 (Grande Valse Brilliante Op.18 In E flat major) | Musopen | [Musopen - The Complete Chopin Collection](https://archive.org/details/musopen-chopin) | CC0 1.0 |
+| `chopin-nocturne-9-2.m4a` | 쇼팽 · 녹턴 Op.9 No.2 (Nocturne Op. 9 no. 2 in E flat major) | Musopen | [Musopen - The Complete Chopin Collection](https://archive.org/details/musopen-chopin) | CC0 1.0 |
+| `chopin-heroic.m4a` | 쇼팽 · 영웅 폴로네즈 (PolonaiseOp.53InAFlatMajorheroic) | Musopen | [Musopen - The Complete Chopin Collection](https://archive.org/details/musopen-chopin) | CC0 1.0 |
+| `chopin-waltz-64-2.m4a` | 쇼팽 · 왈츠 Op.64 No.2 (Waltz Op. 64 no. 2 in C sharp minor) | Musopen | [Musopen - The Complete Chopin Collection](https://archive.org/details/musopen-chopin) | CC0 1.0 |

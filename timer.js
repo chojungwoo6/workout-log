@@ -1,52 +1,88 @@
 'use strict';
-// 휴식 타이머: 무선 이어폰 버튼(재생/일시정지) 한 번 → 휴식 시간 시작, 15초 전 한 번 + 끝날 때 한 번 소리, 끝나면 저절로 처음 시간으로.
+// 휴식 타이머: 무선 이어폰 버튼(재생/일시정지) 한 번 → 휴식 시작. 끝나면 저절로 처음으로.
+//  기본 타이머: 1분, 1분 30초, 2분에 한 번씩 알림 (2분에 끝)
+//  시간을 고르면: 딱 그 시간에만 알림 (그 시간에 끝)
+//  음악(선택): 휴식 중에만 저작권 없는 클래식 한 곡이 무작위로 흐르고, 끝나면 멈춘다.
+//              음악이 안 들리면 = 타이머를 안 눌렀다는 뜻. 다시 누르면 처음부터 + 다른 곡.
 //
-// 아이폰 웹앱은 소리를 "재생 중"일 때만 이어폰 버튼을 받을 수 있다. 그래서 타이머를 켜 두는 동안 거의 무음인 트랙을 틀어 둔다.
+// 아이폰 웹앱은 소리를 "재생 중"일 때만 이어폰 버튼을 받을 수 있다. 그래서 켜 두는 동안 거의 무음인 트랙을 틀어 둔다.
 // 알림음은 그 트랙 안에 미리 넣어 둔다. 화면이 꺼져 스크립트가 느려져도 소리는 트랙과 함께 제때 난다.
 //
-// 트랙 구성 (T = 휴식 시간):
-//   0 ~ T        휴식 구간: 0초에 짧은 확인음, T-15초에 알림 한 번, T초에 끝 알림(두 음)
+// 트랙 구성 (T = 휴식 길이):
+//   0 ~ T        휴식 구간: 0초 짧은 확인음, 알림음들, T초에 끝 알림
 //   T+1 ~ 끝     대기 구간(무음): 이 구간을 되감아 반복하며 다음 버튼을 기다린다
-// 버튼을 누르면 트랙 맨 앞(0초)으로 옮긴다. 되감기가 멈춰 트랙이 끝나 버려도 다음 버튼은 "재생"으로 와서 똑같이 시작된다.
 (() => {
   const KEY_TIMER = 'workoutlog.v1.timer';
-  const SR = 11025;      // 표본 주파수 (알림음 두세 개라 이 정도면 충분)
-  const WARN = 15;       // 끝나기 몇 초 전에 알릴지
+  const BASIC = 'basic';
+  const BASIC_LEN = 120;
+  const SR = 11025;      // 표본 주파수 (알림음 몇 개라 이 정도면 충분)
   const IDLE = 60;       // 대기 구간 길이(초)
-  const CHOICES = [];
+  const CHOICES = [BASIC];
   for (let s = 30; s <= 300; s += 15) CHOICES.push(s);
+
+  // 음악: music/<id>.m4a (Musopen 퍼블릭 도메인 녹음, 앞 3분만, 출처는 music/CREDITS.md)
+  const MUSIC = [
+    ['grieg-morning', '그리그', "페르 귄트 '아침'"], ['grieg-mountain-king', '그리그', '산왕의 궁전에서'], ['grieg-anitra', '그리그', '아니트라의 춤'],
+    ['mozart-sym40-1', '모차르트', '교향곡 40번 1악장'], ['mozart-magic-flute', '모차르트', '마술피리 서곡'], ['mozart-figaro', '모차르트', '피가로의 결혼 서곡'],
+    ['beethoven-egmont', '베토벤', '에그몬트 서곡'], ['beethoven-coriolan', '베토벤', '코리올란 서곡'],
+    ['beethoven-eroica-1', '베토벤', "교향곡 3번 '영웅' 1악장"], ['beethoven-eroica-3', '베토벤', "교향곡 3번 '영웅' 3악장"],
+    ['brahms-sym2-4', '브람스', '교향곡 2번 4악장'], ['brahms-sym3-3', '브람스', '교향곡 3번 3악장'], ['brahms-sym4-3', '브람스', '교향곡 4번 3악장'],
+    ['mendelssohn-italian-1', '멘델스존', "교향곡 4번 '이탈리아' 1악장"], ['mendelssohn-italian-4', '멘델스존', "교향곡 4번 '이탈리아' 4악장"],
+    ['mendelssohn-hebrides', '멘델스존', '핑갈의 동굴 서곡'], ['smetana-vltava', '스메타나', '몰다우'],
+    ['rimsky-easter', '림스키코르사코프', '러시아 부활제 서곡'], ['borodin-steppes', '보로딘', '중앙아시아의 초원에서'],
+    ['dvorak-american-1', '드보르자크', "현악 4중주 '아메리카' 1악장"], ['dvorak-american-4', '드보르자크', "현악 4중주 '아메리카' 4악장"],
+    ['haydn-lark-1', '하이든', "현악 4중주 '종달새' 1악장"], ['haydn-lark-4', '하이든', "현악 4중주 '종달새' 4악장"],
+    ['borodin-nocturne', '보로딘', "현악 4중주 2번 '녹턴'"], ['mozart-k465-4', '모차르트', '현악 4중주 19번 4악장'],
+    ['bach-goldberg-aria', '바흐', "골드베르크 변주곡 '아리아'"], ['schubert-d664-1', '슈베르트', '피아노 소나타 D.664 1악장'],
+    ['schubert-d959-4', '슈베르트', '피아노 소나타 D.959 4악장'], ['chopin-fantaisie-impromptu', '쇼팽', '즉흥 환상곡'],
+    ['chopin-grande-valse', '쇼팽', '화려한 대왈츠'], ['chopin-nocturne-9-2', '쇼팽', '녹턴 Op.9 No.2'],
+    ['chopin-heroic', '쇼팽', '영웅 폴로네즈'], ['chopin-waltz-64-2', '쇼팽', '왈츠 Op.64 No.2'],
+  ];
+  const MUSIC_CACHE = 'workoutlog-music';  // 한 번 받은 곡은 폰에 저장 (헬스장 와이파이가 안 돼도 재생)
 
   const $ = s => document.querySelector(s);
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const choiceLabel = c => (c === BASIC ? '기본 (1분·1분30초·2분)'
+    : c < 60 ? `${c}초` : (c % 60 ? `${Math.floor(c / 60)}분 ${c % 60}초` : `${c / 60}분`));
 
+  const saved = loadPrefs();
   const tm = {
-    sec: loadSec(),
+    choice: saved.choice,    // 'basic' 또는 초
+    music: saved.music,      // 음악 켬/끔
+    musicBroken: false,      // 이 폰에서 음악과 타이머를 같이 못 틀면 true
     on: false,
-    arming: false,       // 켜는 중: 소리를 끈 채 대기 구간으로 옮기는 동안
-    url: null,
-    urlSec: 0,
+    arming: false,           // 켜는 중: 소리를 끈 채 대기 구간으로 옮기는 동안
+    url: null, urlKey: '',
     tick: null,
-    audio: new Audio(),
+    audio: new Audio(),      // 타이머 트랙 (이어폰 버튼을 받는 쪽)
+    m: new Audio(),          // 음악
+    next: null, cur: null, preparing: false, recent: [],
   };
-  const a = tm.audio;
+  const a = tm.audio, m = tm.m;
   a.preload = 'auto';
+  m.preload = 'auto';
+  m.loop = true;             // 곡(3분)보다 긴 휴식이면 처음부터 다시
 
-  function loadSec() {
-    try {
-      const v = JSON.parse(localStorage.getItem(KEY_TIMER) || '{}').sec;
-      if (CHOICES.includes(v)) return v;
-    } catch (e) { /* 기본값 사용 */ }
-    return 120;
+  function loadPrefs() {
+    let o = {};
+    try { o = JSON.parse(localStorage.getItem(KEY_TIMER) || '{}') || {}; } catch (e) { o = {}; }
+    const c = o.choice !== undefined ? o.choice : o.sec;  // 예전 버전은 sec
+    return {
+      choice: CHOICES.includes(c) && o.choice !== undefined ? c : BASIC,  // 예전 '2분 + 15초 전' 설정은 새 기본 타이머로
+      music: o.music !== false,
+    };
   }
-  function saveSec() {
-    try { localStorage.setItem(KEY_TIMER, JSON.stringify({ sec: tm.sec })); } catch (e) { /* 저장 실패는 무시 */ }
+  function savePrefs() {
+    try { localStorage.setItem(KEY_TIMER, JSON.stringify({ choice: tm.choice, music: tm.music })); } catch (e) { /* 무시 */ }
   }
 
-  const idleStart = () => tm.sec + 1;
-  const trackEnd = () => tm.sec + 1 + IDLE;
+  const restLen = () => (tm.choice === BASIC ? BASIC_LEN : tm.choice);
+  const idleStart = () => restLen() + 1;
+  const trackEnd = () => restLen() + 1 + IDLE;
 
-  // ---------- 트랙 만들기 (WAV, 16비트 모노) ----------
-  function buildTrack(T) {
+  // ---------- 타이머 트랙 만들기 (WAV, 16비트 모노) ----------
+  function buildTrack(choice) {
+    const T = choice === BASIC ? BASIC_LEN : choice;
     const n = Math.round((T + 1 + IDLE) * SR);
     const buf = new ArrayBuffer(44 + n * 2);
     const v = new DataView(buf);
@@ -60,22 +96,108 @@
     const tone = (at, dur, freq, amp) => {
       const s0 = Math.round(at * SR), len = Math.round(dur * SR), att = Math.round(0.006 * SR);
       for (let i = 0; i < len && s0 + i < n; i++) {
-        const t = i / len;
-        const env = Math.min(1, i / att) * Math.pow(1 - t, 1.6);
-        pcm[s0 + i] += Math.round(Math.sin(2 * Math.PI * freq * i / SR) * amp * env * 32767);
+        const env = Math.min(1, i / att) * Math.pow(1 - i / len, 1.6);
+        const x = pcm[s0 + i] + Math.round(Math.sin(2 * Math.PI * freq * i / SR) * amp * env * 32767);
+        pcm[s0 + i] = Math.max(-32768, Math.min(32767, x));
       }
     };
-    tone(0.03, 0.09, 1046, 0.22);                        // 시작 확인: 아주 짧고 작게 "틱"
-    if (T >= WARN + 10) tone(T - WARN, 0.35, 880, 0.55);  // 15초 전: "띵" 한 번
-    tone(T, 0.3, 784, 0.6);                              // 끝: "띵-동" (올라가는 두 음)
-    tone(T + 0.22, 0.6, 1175, 0.6);
+    const ding = at => tone(at, 0.35, 880, 0.55);
+    const end = at => { tone(at, 0.3, 784, 0.6); tone(at + 0.22, 0.6, 1175, 0.6); };  // "띵-동"
+    tone(0.03, 0.09, 1046, 0.2);   // 시작 확인: 아주 짧고 작게 "틱"
+    if (choice === BASIC) {
+      ding(60);                    // 1분: 띵
+      ding(90); ding(90.3);        // 1분 30초: 띵띵
+      end(120);                    // 2분: 띵-동 (끝)
+    } else {
+      end(T);                      // 고른 시간: 띵-동 (끝)
+    }
     return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
   }
   function ensureTrack() {
-    if (tm.url && tm.urlSec === tm.sec) return;
+    const key = String(tm.choice);
+    if (tm.url && tm.urlKey === key) return;
     if (tm.url) URL.revokeObjectURL(tm.url);
-    tm.url = buildTrack(tm.sec);
-    tm.urlSec = tm.sec;
+    tm.url = buildTrack(tm.choice);
+    tm.urlKey = key;
+  }
+
+  // ---------- 음악 ----------
+  function pickSong() {
+    const pool = MUSIC.filter(x => !tm.recent.includes(x[0]) && (!tm.cur || tm.cur.id !== x[0]));
+    const list = pool.length ? pool : MUSIC;
+    return list[Math.floor(Math.random() * list.length)];
+  }
+  async function songUrl(id) {
+    const url = `music/${id}.m4a`;
+    let res = null;
+    try {
+      const c = await caches.open(MUSIC_CACHE);
+      res = await c.match(url);
+      if (!res) {
+        res = await fetch(url);
+        if (res.ok) await c.put(url, res.clone());
+      }
+    } catch (e) {
+      res = await fetch(url);
+    }
+    if (!res || !res.ok) throw new Error('곡을 받지 못함');
+    return URL.createObjectURL(await res.blob());
+  }
+  async function prepareNext() {  // 다음 곡을 미리 받아 둔다 (버튼을 누르는 순간 바로 틀 수 있게)
+    if (tm.preparing || tm.next || !tm.music || tm.musicBroken) return;
+    tm.preparing = true;
+    for (let tries = 0; tries < 3 && !tm.next; tries++) {
+      const [id, c, t] = pickSong();
+      try { tm.next = { id, c, t, url: await songUrl(id) }; } catch (e) { tm.recent.push(id); }
+    }
+    tm.preparing = false;
+  }
+  function startMusic() {
+    if (!tm.music || tm.musicBroken) return;
+    const nx = tm.next;
+    if (!nx) {  // 아직 못 받았으면 받는 대로 (휴식이 많이 남아 있을 때만)
+      prepareNext().then(() => { if (tm.next && state() === 'run' && a.currentTime < restLen() - 15 && m.paused) startMusic(); });
+      return;
+    }
+    tm.next = null;
+    const old = tm.cur;
+    tm.cur = nx;
+    tm.recent.push(nx.id);
+    if (tm.recent.length > Math.min(12, MUSIC.length - 1)) tm.recent.shift();
+    m.src = nx.url;
+    m.currentTime = 0;
+    m.play().catch(() => {});
+    if (old) setTimeout(() => URL.revokeObjectURL(old.url), 2000);
+    setMeta();
+    checkTogether();
+    prepareNext();
+  }
+  function stopMusic() { if (!m.paused) m.pause(); }
+  // 어떤 아이폰은 소리 두 개를 같이 못 틀 수도 있다. 음악 때문에 타이머가 멈췄으면 음악을 끄고 타이머를 살린다.
+  function checkTogether() {
+    setTimeout(() => {
+      if (!tm.on || !a.paused || m.paused) return;
+      m.pause();
+      tm.musicBroken = true;
+      a.play().catch(() => {});
+      toast('이 폰에서는 음악과 타이머를 같이 틀 수 없어서 음악을 껐어요.', 3500);
+      draw();
+    }, 900);
+  }
+  // 음악용 소리 칸도 사용자가 누를 때 한 번 틀어 두어야 나중에 이어폰 버튼으로 틀 수 있다
+  let silentUrl = null;
+  function unlockMusic() {
+    if (!silentUrl) {
+      const n = 2205, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+      const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, SR, true); v.setUint32(28, SR * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
+      silentUrl = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    }
+    if (!m.paused) return;
+    m.src = silentUrl;
+    m.play().then(() => { if (m.src === silentUrl) m.pause(); if (tm.on && a.paused) a.play().catch(() => {}); }).catch(() => {});
   }
 
   // ---------- 켜기 / 끄기 / 시작 ----------
@@ -87,9 +209,9 @@
     a.src = tm.url;
     const p = a.play();
     if (p && p.catch) p.catch(() => { if (tm.on && a.paused) { turnOff(); toast('소리를 틀 수 없어서 타이머를 켜지 못했어요.'); } });
-    if (a.readyState >= 1) a.currentTime = idleStart();
     clearTimeout(turnOn.safety);
     turnOn.safety = setTimeout(finishArming, 1500);
+    if (tm.music) { unlockMusic(); prepareNext(); }
     setupSession();
     startTick();
     draw();
@@ -103,6 +225,7 @@
   function turnOff() {
     tm.on = false;
     tm.arming = false;
+    stopMusic();
     a.pause();
     a.removeAttribute('src');  // 꺼 둔 동안 이어폰 버튼이 이 트랙을 다시 틀지 않게 아예 비운다
     a.load();
@@ -122,23 +245,30 @@
     if ('mediaSession' in navigator) {
       try {
         navigator.mediaSession.playbackState = 'playing';
-        navigator.mediaSession.setPositionState({ duration: tm.sec, position: 0, playbackRate: 1 });
+        navigator.mediaSession.setPositionState({ duration: restLen(), position: 0, playbackRate: 1 });
       } catch (e) { /* 지원 안 하면 무시 */ }
     }
+    if (tm.music) startMusic(); else setMeta();
     draw();
+  }
+
+  function setMeta() {
+    if (!('mediaSession' in navigator)) return;
+    const song = tm.music && !tm.musicBroken && tm.cur && state() === 'run' ? tm.cur : null;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: song ? `${song.c} · ${song.t}` : '휴식 타이머',
+        artist: tm.choice === BASIC ? '이어폰 한 번 = 휴식 시작 (1분·1분30초·2분 알림)' : `이어폰 한 번 = ${fmt(restLen())} 휴식`,
+        artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }],
+      });
+    } catch (e) { /* 무시 */ }
   }
 
   // 이어폰 버튼: 재생 중이면 "일시정지", 멈춰 있으면 "재생"으로 온다. 어느 쪽이든 "지금부터 휴식 시작".
   function setupSession() {
     if (!('mediaSession' in navigator)) return;
+    setMeta();
     const ms = navigator.mediaSession;
-    try {
-      ms.metadata = new MediaMetadata({
-        title: '휴식 타이머',
-        artist: `이어폰 한 번 = ${fmt(tm.sec)} 휴식`,
-        artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }],
-      });
-    } catch (e) { /* 무시 */ }
     for (const act of ['play', 'pause', 'stop']) {
       try { ms.setActionHandler(act, () => startRest()); } catch (e) { /* 지원 안 하는 동작 */ }
     }
@@ -149,11 +279,13 @@
 
   // ---------- 대기 구간 되감기 + 화면 표시 ----------
   function keepIdleLoop() {
-    if (!tm.on || tm.arming || a.paused) return;
+    if (!tm.on || tm.arming) return;
+    if (state() !== 'run') stopMusic();  // 휴식이 끝나면 음악도 끝
+    if (a.paused) return;
     if (a.currentTime >= trackEnd() - 3) a.currentTime = idleStart();
   }
   a.addEventListener('loadedmetadata', () => { if (tm.arming) a.currentTime = idleStart(); });
-  a.addEventListener('seeked', () => { if (tm.arming && a.currentTime >= tm.sec) finishArming(); });
+  a.addEventListener('seeked', () => { if (tm.arming && a.currentTime >= restLen()) finishArming(); });
   a.addEventListener('timeupdate', keepIdleLoop);
   a.addEventListener('ended', () => {
     // 되감기가 늦어 끝까지 간 경우: 대기 구간으로 돌려놓고 계속 튼다 (안 되면 다음 버튼 "재생"으로 시작됨)
@@ -172,45 +304,67 @@
   function state() {
     if (!tm.on) return 'off';
     if (tm.arming) return 'idle';
-    return a.currentTime < tm.sec ? 'run' : 'idle';
+    return a.currentTime < restLen() ? 'run' : 'idle';
   }
   function draw() {
     const s = state();
+    const T = restLen();
+    const basic = tm.choice === BASIC;
     const bar = $('#timerBar');
     bar.classList.toggle('on', s !== 'off');
     bar.classList.toggle('run', s === 'run');
-    const left = s === 'run' ? Math.max(0, tm.sec - a.currentTime) : tm.sec;
-    bar.classList.toggle('warn', s === 'run' && left <= WARN);
-    $('#tmTime').textContent = fmt(s === 'run' ? Math.ceil(left) : left);
+    const el = s === 'run' ? Math.min(T, a.currentTime) : 0;
+    bar.classList.toggle('warn', s === 'run' && !basic && T - el <= 15);
+    // 기본 타이머는 지난 시간(0:00 → 2:00), 고른 시간은 남은 시간(3:00 → 0:00)
+    $('#tmTime').textContent = s === 'run' ? (basic ? fmt(el) : fmt(Math.ceil(T - el))) : (basic ? '기본' : fmt(T));
+    const song = tm.music && !tm.musicBroken && tm.cur && !m.paused ? `♪ ${tm.cur.c} · ${tm.cur.t}` : '';
     $('#tmHint').textContent =
-      s === 'off' ? '휴식 타이머 · 눌러서 켜기'
-        : s === 'run' ? '휴식 중 · 누르면 처음부터'
+      s === 'off' ? (basic ? '1분·1분30초·2분 알림 · 눌러서 켜기' : '휴식 타이머 · 눌러서 켜기')
+        : s === 'run' ? (song || (basic ? '1분·1분30초·2분에 알림' : '휴식 중 · 누르면 처음부터'))
           : (a.paused ? '이어폰을 한 번 누르면 시작 (멈춤)' : '이어폰을 한 번 누르면 시작');
-    $('#tmProg').style.transform = `scaleX(${s === 'run' ? left / tm.sec : 0})`;
+    $('#tmProg').style.transform = `scaleX(${s === 'run' ? (basic ? el / T : (T - el) / T) : 0})`;
     $('#tmOff').hidden = s === 'off';
-    $('#tmSel').value = String(tm.sec);
+    $('#tmSel').value = String(tm.choice);
+    const mb = $('#tmMusic');
+    mb.setAttribute('aria-pressed', String(tm.music && !tm.musicBroken));
+    mb.setAttribute('aria-label', tm.music ? '음악 끄기' : '음악 켜기');
   }
 
   // ---------- 화면 버튼 ----------
   const sel = $('#tmSel');
-  for (const s of CHOICES) {
+  for (const c of CHOICES) {
     const o = document.createElement('option');
-    o.value = String(s);
-    o.textContent = s < 60 ? `${s}초` : (s % 60 ? `${Math.floor(s / 60)}분 ${s % 60}초` : `${s / 60}분`);
+    o.value = String(c);
+    o.textContent = choiceLabel(c);
     sel.appendChild(o);
   }
   sel.addEventListener('change', () => {
-    const v = Number(sel.value);
-    if (!CHOICES.includes(v) || v === tm.sec) return;
-    tm.sec = v;
-    saveSec();
-    if (tm.on) turnOn(); else draw();
-    toast(`휴식 시간 ${fmt(v)}`);
+    const v = sel.value === BASIC ? BASIC : Number(sel.value);
+    if (!CHOICES.includes(v) || v === tm.choice) return;
+    tm.choice = v;
+    savePrefs();
+    if (tm.on) { stopMusic(); turnOn(); } else draw();
+    toast(v === BASIC ? '기본 타이머: 1분·1분30초·2분에 알림' : `${choiceLabel(v)} 타이머: ${choiceLabel(v)}에만 알림`, 2600);
   });
   $('#tmMain').addEventListener('click', () => (tm.on ? startRest() : turnOn()));
   $('#tmOff').addEventListener('click', turnOff);
+  $('#tmMusic').addEventListener('click', () => {
+    tm.music = !tm.music;
+    tm.musicBroken = false;
+    savePrefs();
+    if (!tm.music) stopMusic();
+    else if (tm.on) {
+      if (state() === 'run' && tm.next) startMusic();  // 받아 둔 곡이 있으면 누른 순간 바로 튼다
+      else {
+        unlockMusic();
+        prepareNext().then(() => { if (state() === 'run' && m.paused) startMusic(); });
+      }
+    }
+    toast(tm.music ? '휴식 중에 음악을 틀어요' : '음악 없이 알림음만', 2000);
+    draw();
+  });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') draw(); });
 
-  window.restTimer = { tm, startRest, turnOn, turnOff };  // 테스트용
+  window.restTimer = { tm, startRest, turnOn, turnOff, state };  // 테스트용
   draw();
 })();
